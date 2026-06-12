@@ -1,0 +1,24 @@
+name: Validate monitoring configuration
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose
+        run: docker compose config
+
+      - name: Validate Prometheus configuration
+        run: |
+          docker run --rm             -v "${{ github.workspace }}/prometheus:/etc/prometheus:ro"             --entrypoint promtool             prom/prometheus:latest             check config /etc/prometheus/prometheus.yml
+
+      - name: Validate Prometheus alert rules
+        run: |
+          docker run --rm             -v "${{ github.workspace }}/prometheus:/etc/prometheus:ro"             --entrypoint promtool             prom/prometheus:latest             check rules /etc/prometheus/alert_rules.yml

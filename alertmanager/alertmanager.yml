@@ -1,0 +1,16 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default-receiver
+  group_by:
+    - alertname
+    - instance
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 3h
+
+receivers:
+  # Alerts are visible in the Alertmanager web interface.
+  # Add email, Slack, Teams, or webhook settings here later.
+  - name: default-receiver
